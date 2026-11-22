@@ -1,5 +1,29 @@
 # Release notes for alerting-bundle
 
+## v2.0.0 - 2026-11-20
+
+### Breaking change
+
+- **`absence.unread.timezone` is required** when `absence.unread` is declared. The reminder writes the time an alert has been waiting unread in that timezone, without the offset, so it reads as the local time of the person it wakes. The value must be a timezone identifier such as `Europe/Paris`, as listed by `DateTimeZone::listIdentifiers()`: a configuration without it, or with a name like `Paris`, refuses to compile the container and says which value to write.
+
+### Changed
+
+- **The unread reminder says what to do before its subject is cut at 150 characters**: what is unread, where, since when, and that reading it stops the reminder, along with the delay between two reminders, written in hours, minutes and seconds (`Messages unread in "messaging" since 2026-11-16 10:00, over 6 h: read them to stop this reminder, repeated every 6 h.`).
+- The context of the reminder gives `next_reminder_not_before`, the earliest time the next one can go out if nothing is read: it leaves with the first check after that time. `unread_since` keeps the exact instant with its offset.
+
+### Upgrade
+
+- Require `mulertech/alerting-bundle: ^2.0`.
+- If `absence.unread` is declared, add `timezone`:
+
+  ```yaml
+  mulertech_alerting:
+      absence:
+          unread:
+              delay: 3600
+              timezone: Europe/Paris
+  ```
+
 ## v1.1.0 - 2026-11-18
 
 ### What's changed

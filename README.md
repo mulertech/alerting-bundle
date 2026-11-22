@@ -27,6 +27,11 @@ Reports whatever malfunctions in a Symfony application, over channels tried in o
 Each fault enters by one path only. Symfony logs at `critical` what a source already reports, and
 the log handler leaves alone every exception a source owns: one fault, one alert.
 
+A fault is recognised by what does not vary, never by the text of its message, which often carries
+an identifier and would give one alert per occurrence: the class and the place of an exception, the
+channel and the template of a log record, the name and exit code of a command, the name of a
+dependency.
+
 A fault is sent once per window (15 minutes by default). The occurrences held back are counted,
 and the count goes with the next alert of the same fault. Beyond a cap of alerts per window, every
 fault included, one alert says the cap is reached and the rest goes to standard error only: the
@@ -38,7 +43,9 @@ An e-mail address met in a message or a log context keeps its domain alone: a ma
 refuses a recipient names it, and so does an application logging the address it failed to write to.
 The values a database quotes when it refuses a row or a value (`Key (phone)=(***) already exists`,
 `invalid input syntax for type integer: "***"`) are masked
-likewise, while the constraint, the table and the columns stay: they name the cause.
+likewise, while the constraint, the table and the columns stay: they name the cause. Messages and
+context values are free text, so each is cut at 500 characters, an array or a plain object is
+reduced to its type, and no stack trace is sent.
 
 ## Requirements
 
