@@ -25,7 +25,4 @@
             <directory>./tests</directory>
         </exclude>
     </source>
-    <coverage>
-        <report><clover outputFile="clover.xml" /></report>
-    </coverage>
 </phpunit>
