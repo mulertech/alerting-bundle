@@ -18,6 +18,7 @@ use Symfony\Component\Console\Messenger\RunCommandMessage;
 use Symfony\Component\Console\Tester\ApplicationTester;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\Event\MessageEvent;
@@ -140,11 +141,14 @@ final class OneFaultOneAlertTest extends TestCase
         );
         $this->kernels[] = $kernel;
         $kernel->boot();
+        // The framework drops its own logger listener when neither the profiler nor the test client exists.
+        $logger = new MessageLoggerListener();
+        $dispatcher = $this->container($kernel)->get('event_dispatcher');
+        \assert($dispatcher instanceof EventDispatcherInterface);
+        $dispatcher->addSubscriber($logger);
 
         $kernel->handle(Request::create('/failure'));
 
-        $logger = $this->container($kernel)->get('mailer.message_logger_listener');
-        \assert($logger instanceof MessageLoggerListener);
         $events = $logger->getEvents()->getEvents();
         self::assertCount(1, $events);
         self::assertInstanceOf(MessageEvent::class, $events[0]);
